@@ -11,6 +11,8 @@ fi
 
 # Get the title of the issue associated with the branch
 TITLE=$(gh issue view "$ISSUE_NUMBER" --json title -t '{{.title}}')
+# To lower
+TITLE=$(echo "$TITLE" | tr '[:upper:]' '[:lower:]')
 
 # Parse optional area flag from CLI
 AREA_FLAG="$1"
