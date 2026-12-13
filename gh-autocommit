@@ -1,35 +1,31 @@
 #!/usr/bin/env bash
 set -e
 
-echo "Hello gh-autocommit!"
-
-# Snippets to help get started:
-
-# Determine if an executable is in the PATH
-# if ! type -p ruby >/dev/null; then
-#   echo "Ruby not found on the system" >&2
+git_branch=$(git rev-parse --abbrev-ref HEAD)
+if [[ "$git_branch" =~ ([0-9]+) ]]; then
+  ISSUE_NUMBER=${BASH_REMATCH[1]}
+else
+  echo "Could not determine issue number from branch name" >&2
 #   exit 1
-# fi
+fi
 
-# Pass arguments through to another command
-# gh issue list "$@" -R cli/cli
+# Get the title of the issue associated with the branch
+TITLE=$(gh issue view "$ISSUE_NUMBER" --json title -t '{{.title}}')
 
-# Using the gh api command to retrieve and format information
-# QUERY='
-#   query($endCursor: String) {
-#     viewer {
-#       repositories(first: 100, after: $endCursor) {
-#         nodes {
-#           nameWithOwner
-#           stargazerCount
-#         }
-#       }
-#     }
-#   }
-# '
-# TEMPLATE='
-#   {{- range $repo := .data.viewer.repositories.nodes -}}
-#     {{- printf "name: %s - stargazers: %v\n" $repo.nameWithOwner $repo.stargazerCount -}}
-#   {{- end -}}
-# '
-# exec gh api graphql -f query="${QUERY}" --paginate --template="${TEMPLATE}"
+# Parse optional area flag from CLI
+AREA_FLAG="$1"
+AREA=""
+if [[ "$AREA_FLAG" =~ ^--area=(.*)$ ]]; then
+  AREA=${BASH_REMATCH[1]}
+fi
+
+if [[ -n "$AREA" ]]; then
+  git commit -m "feat ($AREA): $TITLE"
+else
+  git commit -m "feat: $TITLE"
+fi
+
+
+
+
+
